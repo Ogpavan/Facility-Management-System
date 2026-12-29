@@ -481,7 +481,7 @@
 .workspace-tab{box-shadow:inset 0 -2px var(--accent-primary)}
 
 /* Launcher palette */
-.launcher-background{background-color:#ebebeb;background-image:radial-gradient(circle,#d5d5d5 .7px,transparent .7px);background-size:18px 18px}
+.launcher-background{background-color:#faf9f6;background-image:radial-gradient(circle,#e0ded7 .7px,transparent .7px);background-size:18px 18px}
 .app-header{background:#f3f3f3;border-bottom:1px solid #d6d6d6}
 .module-tile{background:#fff;border:1px solid #d6d6d6;border-radius:4px;color:#242424;box-shadow:none;transition:background-color 140ms ease}
 .module-tile:hover{background:#f5f9fd;transform:none;box-shadow:none}
