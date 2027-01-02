@@ -6,13 +6,17 @@ import ModuleWorkspace from './components/ModuleWorkspace';
 import { modules } from './data/modules';
 import { moduleDefaultRoute, moduleNavigation, navigationRoutes } from './data/moduleNavigation';
 import useRevealHighlight from './hooks/useRevealHighlight';
+import SignInScreen from './components/SignInScreen';
+import PlatformAdmin from './components/PlatformAdmin';
 
 const HOME_ROUTE = '/home';
+const SIGN_IN_ROUTE = '/sign-in';
+const PLATFORM_ADMIN_ROUTE = '/platform';
 const LAST_ROUTES_KEY = 'elv.navigation.last-routes';
 
 function readRoute() {
   const path = window.location.hash.startsWith('#/') ? window.location.hash.slice(1) : HOME_ROUTE;
-  return path === HOME_ROUTE || navigationRoutes[path] ? path : HOME_ROUTE;
+  return path === HOME_ROUTE || path === SIGN_IN_ROUTE || path === PLATFORM_ADMIN_ROUTE || navigationRoutes[path] ? path : HOME_ROUTE;
 }
 
 function HeaderButton({ label, icon: IconComponent, badge, onClick, active }) {
@@ -29,7 +33,7 @@ function BrandMark({ moduleOpen, onBack }) {
   </button>;
 }
 
-function AppHeader({ module, onHome, onModuleSelect, theme, setTheme }) {
+function AppHeader({ module, onHome, onModuleSelect, onSignOut, theme, setTheme }) {
   const [menu, setMenu] = useState(null);
   const toggle = name => setMenu(current => current === name ? null : name);
   const title = module ? module.lines.join(' ') : 'ELV Facility Management';
@@ -45,7 +49,7 @@ function AppHeader({ module, onHome, onModuleSelect, theme, setTheme }) {
       <div className="menu-anchor"><HeaderButton label="Help" icon={QuestionCircle24Filled} active={menu === 'help'} onClick={() => toggle('help')}/>{menu === 'help' && <Menu title="Help & support" items={['Help center', 'About ELV Facility Management']} onChoose={() => setMenu(null)}/>}</div>
       <div className="menu-anchor"><HeaderButton label="Settings" icon={Settings24Filled} active={menu === 'settings'} onClick={() => toggle('settings')}/>{menu === 'settings' && <Menu title="Settings" items={[`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`, 'Preferences']} onChoose={item => { if (item.startsWith('Switch')) setTheme(theme === 'light' ? 'dark' : 'light'); setMenu(null); }}/>}</div>
       <div className="header-divider actions-divider"/>
-      <div className="menu-anchor profile-anchor"><ProfileButton onClick={() => toggle('profile')} expanded={menu === 'profile'}/>{menu === 'profile' && <Menu title="Facility Admin" items={['My profile', 'Sign out']} onChoose={() => setMenu(null)}/>}</div>
+      <div className="menu-anchor profile-anchor"><ProfileButton onClick={() => toggle('profile')} expanded={menu === 'profile'}/>{menu === 'profile' && <Menu title="Facility Admin" items={['My profile', 'Sign out']} onChoose={item => { if (item === 'Sign out') onSignOut(); setMenu(null); }}/>}</div>
       <div className="avatar-wrap"><AvatarButton onClick={() => toggle('profile')}/><span className="online-dot"/></div>
     </div>
   </header>;
@@ -94,7 +98,7 @@ export default function App() {
   const [route, setRoute] = useState(readRoute);
   const [theme, setTheme] = useState('light');
   const appRef = useRef(null);
-  const module = route === HOME_ROUTE ? null : modules.find(entry => entry.id === route.split('/')[1]) ?? null;
+  const module = route === HOME_ROUTE || route === SIGN_IN_ROUTE || route === PLATFORM_ADMIN_ROUTE ? null : modules.find(entry => entry.id === route.split('/')[1]) ?? null;
   const item = navigationRoutes[route];
 
   useEffect(() => {
@@ -118,7 +122,7 @@ export default function App() {
   }, []);
 
   const navigate = path => {
-    const safePath = path === HOME_ROUTE || navigationRoutes[path] ? path : HOME_ROUTE;
+    const safePath = path === HOME_ROUTE || path === SIGN_IN_ROUTE || path === PLATFORM_ADMIN_ROUTE || navigationRoutes[path] ? path : HOME_ROUTE;
     if (safePath !== route) window.history.pushState({}, '', `#${safePath}`);
     setRoute(safePath);
     if (safePath !== HOME_ROUTE) {
@@ -147,7 +151,9 @@ export default function App() {
   }, [route]);
 
   return <div ref={appRef} className={`app-shell theme-${theme}`}>
-    <AppHeader module={module} onHome={() => navigate(HOME_ROUTE)} onModuleSelect={selectModule} theme={theme} setTheme={setTheme}/>
-    {route === HOME_ROUTE || !module || !item ? <Launcher onModuleSelect={selectModule}/> : <ModuleWorkspace key={module.id} module={module} activeRoute={route} activeItem={item} onNavigate={navigate} onHome={() => navigate(HOME_ROUTE)}/>}
+    {route === SIGN_IN_ROUTE || (route === PLATFORM_ADMIN_ROUTE && sessionStorage.getItem('elv.partner.access') !== 'partner') ? <SignInScreen onSuccess={role => { if(role === 'partner'){sessionStorage.setItem('elv.partner.access','partner');navigate(PLATFORM_ADMIN_ROUTE);} else {sessionStorage.removeItem('elv.partner.access');navigate(HOME_ROUTE);} }}/> : route === PLATFORM_ADMIN_ROUTE ? <PlatformAdmin onOpenWorkspace={() => navigate(HOME_ROUTE)}/> : <>
+      <AppHeader module={module} onHome={() => navigate(HOME_ROUTE)} onModuleSelect={selectModule} onSignOut={() => navigate(SIGN_IN_ROUTE)} theme={theme} setTheme={setTheme}/>
+      {route === HOME_ROUTE || !module || !item ? <Launcher onModuleSelect={selectModule}/> : <ModuleWorkspace key={module.id} module={module} activeRoute={route} activeItem={item} onNavigate={navigate} onHome={() => navigate(HOME_ROUTE)}/>}
+    </>}
   </div>;
 }

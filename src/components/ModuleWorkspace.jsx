@@ -6,6 +6,16 @@ import {
 import FluentGlyph from './FluentGlyph';
 import ModuleIcon from './ModuleIcon';
 import CctvWorkspace from './CctvWorkspace';
+import AccessWorkspace from './AccessWorkspace';
+import ParkingWorkspace from './ParkingWorkspace';
+import VisitorWorkspace from './VisitorWorkspace';
+import FacilityWorkspace from './FacilityWorkspace';
+import IncidentWorkspace from './IncidentWorkspace';
+import AssetWorkspace from './AssetWorkspace';
+import ReportsWorkspace from './ReportsWorkspace';
+import AutomationWorkspace from './AutomationWorkspace';
+import SystemWorkspace from './SystemWorkspace';
+import './SharedTableDesign.css';
 import useRevealHighlight from '../hooks/useRevealHighlight';
 import { moduleNavigation, routeForItem } from '../data/moduleNavigation';
 
@@ -232,7 +242,7 @@ export default function ModuleWorkspace({ module, activeRoute, activeItem, onNav
     <div className="workspace-main">
       <ResizableSidebar module={module} activeRoute={activeRoute} onNavigate={onNavigate} collapsed={collapsed} onToggleCollapsed={() => setCollapsed(value => !value)} width={width} setWidth={setWidth}/>
       <section className="workspace-center" aria-label={`${module.lines.join(' ')} workspace`}>
-        {module.id === 'cctv' ? <CctvWorkspace activeItem={activeItem} onNavigate={onNavigate} onProperties={toggleProperties}/> : <>
+        {module.id === 'cctv' ? <CctvWorkspace activeItem={activeItem} onNavigate={onNavigate} onProperties={toggleProperties}/> : module.id === 'access' ? <AccessWorkspace activeItem={activeItem} onNavigate={onNavigate}/> : module.id === 'parking' ? <ParkingWorkspace activeItem={activeItem} onNavigate={onNavigate}/> : module.id === 'visitor' ? <VisitorWorkspace activeItem={activeItem} onNavigate={onNavigate}/> : module.id === 'facility' ? <FacilityWorkspace activeItem={activeItem} onNavigate={onNavigate}/> : module.id === 'incident' ? <IncidentWorkspace activeItem={activeItem} onNavigate={onNavigate}/> : module.id === 'asset' ? <AssetWorkspace activeItem={activeItem} onNavigate={onNavigate}/> : module.id === 'reports' ? <ReportsWorkspace activeItem={activeItem} onNavigate={onNavigate}/> : module.id === 'automation' ? <AutomationWorkspace activeItem={activeItem} onNavigate={onNavigate}/> : module.id === 'system' ? <SystemWorkspace activeItem={activeItem} onNavigate={onNavigate}/> : <>
           <CommandBar onToggleProperties={toggleProperties} propertiesOpen={propertiesOpen}/>
           <WorkspaceTabs item={activeItem} module={module}/>
           <EmptyWorkspace item={activeItem} onToggleProperties={toggleProperties} onHome={onHome}/>

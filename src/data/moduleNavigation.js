@@ -1,17 +1,20 @@
 const slug = value => value.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const group = (label, icon, color, names) => ({
   id: slug(label), label, icon, color,
-  items: names.map(name => ({ id: slug(name), label: name, route: slug(name) })),
+  items: names.map(name => typeof name === 'string'
+    ? ({ id: slug(name), label: name, route: slug(name) })
+    : ({ id: name.id ?? slug(name.route ?? name.label), label: name.label, route: name.route ?? slug(name.label) })),
 });
 const nav = (defaultRoute, categories, contextualRoutes = []) => ({ defaultRoute, categories, contextualRoutes });
 
 export const moduleNavigation = {
   cctv: nav('live-view', [
-    group('Monitoring', 'Video20Regular', '#0078D4', ['Live View', 'Video Wall']),
+    group('Monitoring', 'Video20Regular', '#0078D4', ['Live View']),
     group('Investigation', 'Search20Regular', '#0078D4', ['Playback', 'Smart Search']),
     group('Devices', 'VideoSecurity20Regular', '#0078D4', ['Cameras', 'Recorders']),
     group('Configuration', 'Settings20Regular', '#616161', ['Recording & Storage', 'System Health']),
   ], [
+    { id: 'video-wall', label: 'Control Room', route: 'video-wall', categoryId: 'contextual' },
     { id: 'camera-groups', label: 'Camera Groups', route: 'camera-groups', categoryId: 'contextual' },
     { id: 'snapshots', label: 'Snapshots', route: 'snapshots', categoryId: 'contextual' },
     { id: 'recordings', label: 'Recordings', route: 'recordings', categoryId: 'contextual' },

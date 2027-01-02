@@ -1,0 +1,12 @@
+/* Shared table treatment for CCTV, access, and parking workspaces. */
+.cctv-data-table{font-size:0.9286rem}
+.cctv-data-table th{height:34px;padding:0;background:#edf3f6;color:#354b5a;font-size:0.8571rem;font-weight:600;letter-spacing:.01em;border-bottom:1px solid #cbd8df}
+.cctv-data-table th button{height:33px;padding:0 9px;color:inherit;font-size:inherit;font-weight:inherit}
+.cctv-data-table td{height:36px;padding:0 9px;border-bottom:1px solid #e5eaed}
+.cctv-data-table tbody tr:hover{background:#f1f6f8}
+.cctv-data-table tbody tr.is-selected{background:#e2eef5}
+.cctv-data-table .sort-mark{font-size:0.8571rem}
+.theme-dark .cctv-data-table th{background:#29363e;color:#d6e7ef;border-color:#46555e}
+.theme-dark .cctv-data-table td{border-color:#3c464c}
+.theme-dark .cctv-data-table tbody tr:hover{background:#2a353b}
+.theme-dark .cctv-data-table tbody tr.is-selected{background:#31434d}
